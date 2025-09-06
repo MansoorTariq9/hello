@@ -1,0 +1,275 @@
+2025-09-07 01:20:10,132 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': '1e-4', 'weight_decay': '1e-5', 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': '1e-6'}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': '1e-3', 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': '5e-4', 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': '2e-4', 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': '1e-5', 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:20:10,132 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:22:14,051 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:22:14,051 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:22:14,054 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:22:14,054 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:22:42,251 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:22:42,251 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:22:42,253 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:22:42,253 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:22:42,906 - __main__ - INFO - Model initialized with 89710259 parameters
+2025-09-07 01:22:42,906 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:22:44,186 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:22:44,189 - __main__ - INFO - Starting training...
+2025-09-07 01:23:18,551 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:23:18,551 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:23:18,553 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:23:18,553 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:23:19,239 - __main__ - INFO - Model initialized with 89710259 parameters
+2025-09-07 01:23:19,239 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:23:20,327 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:23:20,329 - __main__ - INFO - Starting training...
+2025-09-07 01:24:04,061 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:24:04,062 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:24:04,063 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:24:04,063 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:24:04,521 - __main__ - INFO - Model initialized with 61320259 parameters
+2025-09-07 01:24:04,521 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:24:05,464 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:24:05,465 - __main__ - INFO - Starting training...
+2025-09-07 01:24:28,865 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:24:28,865 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:24:28,866 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:24:28,866 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:24:29,225 - __main__ - INFO - Model initialized with 61320259 parameters
+2025-09-07 01:24:29,225 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:24:30,060 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:24:30,061 - __main__ - INFO - Starting training...
+2025-09-07 01:24:36,089 - __main__ - INFO - Epoch 0: Train loss = 25.6194
+2025-09-07 01:25:17,257 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:25:17,257 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:25:17,260 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:25:17,260 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:25:17,698 - __main__ - INFO - Model initialized with 61320259 parameters
+2025-09-07 01:25:17,698 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:25:18,856 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:25:18,857 - __main__ - INFO - Starting training...
+2025-09-07 01:25:26,094 - __main__ - INFO - Epoch 0: Train loss = 25.1886
+2025-09-07 01:25:27,654 - __main__ - INFO - Epoch 0: Val loss = 25.7514
+2025-09-07 01:25:35,537 - __main__ - INFO - Epoch 1: Train loss = 25.5039
+2025-09-07 01:25:37,276 - __main__ - INFO - Epoch 1: Val loss = 25.7508
+2025-09-07 01:25:58,308 - __main__ - INFO - Starting HSI-Gaussian training with config: {'data': {'root_dir': './sample_data', 'num_bands': 120, 'wavelength_range': [400, 1000], 'image_size': [332, 324], 'band_selection': {'method': 'pca', 'num_selected': 32}, 'preprocessing': {'normalization': 'minmax', 'background_value': 1.0, 'clip_percentile': [2, 98]}, 'multiview': {'num_views': 15, 'angle_range': [0, 104], 'angle_step': 8}, 'augmentation': {'enabled': True, 'spectral_shift': 0.1, 'spectral_scale': [0.9, 1.1], 'band_dropout_prob': 0.1, 'noise_std': 0.01}}, 'model': {'vae': {'latent_dim': 512, 'hidden_dims': [64, 128, 256, 512, 512], 'spectral_compression': 32, 'beta': 1.0, 'use_spectral_attention': True}, 'diffusion': {'num_steps': 1000, 'noise_schedule': 'cosine', 'point_cloud_size': 16384, 'feature_dim': 64}, 'gaussian': {'num_gaussians': 100000, 'sh_degree': 3, 'opacity_init': 0.1, 'scale_init': 0.01}, 'architecture': {'encoder_type': 'hsi_vae', 'decoder_type': 'spectral_gaussian', 'use_cross_attention': True, 'attention_heads': 8}}, 'training': {'batch_size': 4, 'num_epochs': 100, 'learning_rate': 0.0001, 'weight_decay': 1e-05, 'gradient_clip': 1.0, 'scheduler': {'type': 'cosine', 'warmup_epochs': 5, 'min_lr': 1e-06}, 'loss_weights': {'reconstruction': 1.0, 'spectral': 2.0, 'kl': 0.1, 'depth': 0.5, 'normal': 0.3}, 'phases': [{'name': 'vae_pretrain', 'epochs': 20, 'lr': 0.001, 'modules': ['vae']}, {'name': 'diffusion_stage1', 'epochs': 30, 'lr': 0.0005, 'modules': ['diffusion', 'point_cloud']}, {'name': 'diffusion_stage2', 'epochs': 30, 'lr': 0.0002, 'modules': ['diffusion', 'gaussian']}, {'name': 'finetune', 'epochs': 20, 'lr': 1e-05, 'modules': ['all']}], 'checkpoint': {'save_freq': 5, 'keep_last': 3, 'save_best': True, 'monitor_metric': 'val_loss'}}, 'pose_estimation': {'method': 'hloc', 'feature_extractor': 'superpoint', 'matcher': 'superglue', 'max_features': 2048, 'match_threshold': 0.2, 'ransac_threshold': 5.0, 'min_matches': 30, 'hloc': {'config': 'superpoint_aachen', 'use_gpu': True}, 'depth': {'method': 'sgbm', 'max_disparity': 128, 'block_size': 11}}, 'inference': {'num_samples': 4, 'guidance_scale': 7.5, 'seed': 42, 'render_resolution': [512, 512], 'num_render_views': 36, 'camera_distance': 2.5, 'export_format': ['ply', 'obj', 'gaussian'], 'export_mesh': True, 'mesh_resolution': 256}, 'optimization': {'device': 'cuda', 'num_workers': 8, 'pin_memory': True, 'mixed_precision': True, 'gradient_checkpointing': True, 'accumulate_grad_batches': 2, 'distributed': {'enabled': False, 'backend': 'nccl', 'world_size': 1}}, 'logging': {'log_dir': './logs', 'tensorboard': True, 'wandb': {'enabled': False, 'project': 'hsi-gaussian', 'entity': None}, 'visualization': {'save_freq': 10, 'num_samples': 4, 'spectral_bands': [10, 30, 50, 70, 90, 110]}}, 'evaluation': {'metrics': ['mse', 'psnr', 'ssim', 'spectral_angle', 'chamfer_distance'], 'test_views': [0, 4, 8, 12]}}
+2025-09-07 01:25:58,309 - __main__ - INFO - Setting up data loaders...
+2025-09-07 01:25:58,310 - __main__ - INFO - Data loaded: 3 train, 1 val, 1 test batches
+2025-09-07 01:25:58,310 - __main__ - INFO - Setting up model architecture...
+2025-09-07 01:25:58,675 - __main__ - INFO - Model initialized with 61320259 parameters
+2025-09-07 01:25:58,675 - __main__ - INFO - Setting up optimization...
+2025-09-07 01:25:59,622 - __main__ - INFO - Setting up pose estimation...
+2025-09-07 01:25:59,623 - __main__ - INFO - Starting training...
+2025-09-07 01:26:05,573 - __main__ - INFO - Epoch 0: Train loss = 25.2410
+2025-09-07 01:26:06,662 - __main__ - INFO - Epoch 0: Val loss = 25.7117
+2025-09-07 01:26:13,000 - __main__ - INFO - Epoch 1: Train loss = 25.2876
+2025-09-07 01:26:13,958 - __main__ - INFO - Epoch 1: Val loss = 25.6853
+2025-09-07 01:26:20,094 - __main__ - INFO - Epoch 2: Train loss = 25.1027
+2025-09-07 01:26:21,072 - __main__ - INFO - Epoch 2: Val loss = 25.6580
+2025-09-07 01:26:27,518 - __main__ - INFO - Epoch 3: Train loss = 25.2716
+2025-09-07 01:26:28,890 - __main__ - INFO - Epoch 3: Val loss = 25.6306
+2025-09-07 01:26:35,286 - __main__ - INFO - Epoch 4: Train loss = 24.7994
+2025-09-07 01:26:36,636 - __main__ - INFO - Epoch 4: Val loss = 25.6062
+2025-09-07 01:26:37,939 - __main__ - INFO - Saved best model at epoch 4
+2025-09-07 01:26:44,346 - __main__ - INFO - Epoch 5: Train loss = 24.8258
+2025-09-07 01:26:45,587 - __main__ - INFO - Epoch 5: Val loss = 25.5772
+2025-09-07 01:26:51,787 - __main__ - INFO - Epoch 6: Train loss = 25.0068
+2025-09-07 01:26:53,063 - __main__ - INFO - Epoch 6: Val loss = 25.5319
+2025-09-07 01:26:59,566 - __main__ - INFO - Epoch 7: Train loss = 24.6914
+2025-09-07 01:27:00,715 - __main__ - INFO - Epoch 7: Val loss = 25.4648
+2025-09-07 01:27:07,187 - __main__ - INFO - Epoch 8: Train loss = 24.6024
+2025-09-07 01:27:08,266 - __main__ - INFO - Epoch 8: Val loss = 25.3804
+2025-09-07 01:27:14,696 - __main__ - INFO - Epoch 9: Train loss = 24.5847
+2025-09-07 01:27:15,997 - __main__ - INFO - Epoch 9: Val loss = 25.2924
+2025-09-07 01:27:17,395 - __main__ - INFO - Saved best model at epoch 9
+2025-09-07 01:27:24,191 - __main__ - INFO - Epoch 10: Train loss = 24.6001
+2025-09-07 01:27:25,704 - __main__ - INFO - Epoch 10: Val loss = 25.2104
+2025-09-07 01:27:31,828 - __main__ - INFO - Epoch 11: Train loss = 24.4551
+2025-09-07 01:27:32,825 - __main__ - INFO - Epoch 11: Val loss = 25.1402
+2025-09-07 01:27:38,960 - __main__ - INFO - Epoch 12: Train loss = 24.3352
+2025-09-07 01:27:39,989 - __main__ - INFO - Epoch 12: Val loss = 25.0778
+2025-09-07 01:27:46,141 - __main__ - INFO - Epoch 13: Train loss = 24.4448
+2025-09-07 01:27:47,165 - __main__ - INFO - Epoch 13: Val loss = 25.0247
+2025-09-07 01:27:53,606 - __main__ - INFO - Epoch 14: Train loss = 24.4983
+2025-09-07 01:27:54,658 - __main__ - INFO - Epoch 14: Val loss = 24.9725
+2025-09-07 01:27:56,077 - __main__ - INFO - Saved best model at epoch 14
+2025-09-07 01:28:02,589 - __main__ - INFO - Epoch 15: Train loss = 24.6206
+2025-09-07 01:28:04,056 - __main__ - INFO - Epoch 15: Val loss = 24.9332
+2025-09-07 01:28:10,215 - __main__ - INFO - Epoch 16: Train loss = 24.2386
+2025-09-07 01:28:11,297 - __main__ - INFO - Epoch 16: Val loss = 24.8985
+2025-09-07 01:28:17,611 - __main__ - INFO - Epoch 17: Train loss = 24.3256
+2025-09-07 01:28:18,543 - __main__ - INFO - Epoch 17: Val loss = 24.8675
+2025-09-07 01:28:25,760 - __main__ - INFO - Epoch 18: Train loss = 24.4119
+2025-09-07 01:28:26,777 - __main__ - INFO - Epoch 18: Val loss = 24.8428
+2025-09-07 01:28:32,795 - __main__ - INFO - Epoch 19: Train loss = 24.3439
+2025-09-07 01:28:33,847 - __main__ - INFO - Epoch 19: Val loss = 24.8181
+2025-09-07 01:28:35,285 - __main__ - INFO - Saved best model at epoch 19
+2025-09-07 01:28:42,059 - __main__ - INFO - Epoch 20: Train loss = 23.9846
+2025-09-07 01:28:43,390 - __main__ - INFO - Epoch 20: Val loss = 24.7953
+2025-09-07 01:28:49,889 - __main__ - INFO - Epoch 21: Train loss = 23.9518
+2025-09-07 01:28:51,103 - __main__ - INFO - Epoch 21: Val loss = 24.7744
+2025-09-07 01:28:57,304 - __main__ - INFO - Epoch 22: Train loss = 24.1169
+2025-09-07 01:28:58,321 - __main__ - INFO - Epoch 22: Val loss = 24.7563
+2025-09-07 01:29:04,780 - __main__ - INFO - Epoch 23: Train loss = 24.4841
+2025-09-07 01:29:05,795 - __main__ - INFO - Epoch 23: Val loss = 24.7374
+2025-09-07 01:29:12,002 - __main__ - INFO - Epoch 24: Train loss = 24.0453
+2025-09-07 01:29:13,087 - __main__ - INFO - Epoch 24: Val loss = 24.7167
+2025-09-07 01:29:14,623 - __main__ - INFO - Saved best model at epoch 24
+2025-09-07 01:29:21,093 - __main__ - INFO - Epoch 25: Train loss = 24.1982
+2025-09-07 01:29:22,364 - __main__ - INFO - Epoch 25: Val loss = 24.6988
+2025-09-07 01:29:29,025 - __main__ - INFO - Epoch 26: Train loss = 24.4619
+2025-09-07 01:29:30,030 - __main__ - INFO - Epoch 26: Val loss = 24.6850
+2025-09-07 01:29:36,320 - __main__ - INFO - Epoch 27: Train loss = 24.0794
+2025-09-07 01:29:37,379 - __main__ - INFO - Epoch 27: Val loss = 24.6719
+2025-09-07 01:29:43,836 - __main__ - INFO - Epoch 28: Train loss = 24.1210
+2025-09-07 01:29:44,893 - __main__ - INFO - Epoch 28: Val loss = 24.6535
+2025-09-07 01:29:51,256 - __main__ - INFO - Epoch 29: Train loss = 24.0527
+2025-09-07 01:29:52,225 - __main__ - INFO - Epoch 29: Val loss = 24.6450
+2025-09-07 01:29:53,847 - __main__ - INFO - Saved best model at epoch 29
+2025-09-07 01:30:00,340 - __main__ - INFO - Epoch 30: Train loss = 23.9480
+2025-09-07 01:30:01,524 - __main__ - INFO - Epoch 30: Val loss = 24.6324
+2025-09-07 01:30:07,919 - __main__ - INFO - Epoch 31: Train loss = 23.8848
+2025-09-07 01:30:09,167 - __main__ - INFO - Epoch 31: Val loss = 24.6185
+2025-09-07 01:30:15,743 - __main__ - INFO - Epoch 32: Train loss = 23.7716
+2025-09-07 01:30:16,711 - __main__ - INFO - Epoch 32: Val loss = 24.6055
+2025-09-07 01:30:23,056 - __main__ - INFO - Epoch 33: Train loss = 23.9493
+2025-09-07 01:30:24,077 - __main__ - INFO - Epoch 33: Val loss = 24.5912
+2025-09-07 01:30:30,505 - __main__ - INFO - Epoch 34: Train loss = 24.0816
+2025-09-07 01:30:31,548 - __main__ - INFO - Epoch 34: Val loss = 24.5831
+2025-09-07 01:30:32,945 - __main__ - INFO - Saved best model at epoch 34
+2025-09-07 01:30:39,403 - __main__ - INFO - Epoch 35: Train loss = 23.9785
+2025-09-07 01:30:40,719 - __main__ - INFO - Epoch 35: Val loss = 24.5719
+2025-09-07 01:30:47,047 - __main__ - INFO - Epoch 36: Train loss = 24.1500
+2025-09-07 01:30:48,080 - __main__ - INFO - Epoch 36: Val loss = 24.5635
+2025-09-07 01:30:54,602 - __main__ - INFO - Epoch 37: Train loss = 23.9598
+2025-09-07 01:30:55,570 - __main__ - INFO - Epoch 37: Val loss = 24.5532
+2025-09-07 01:31:01,674 - __main__ - INFO - Epoch 38: Train loss = 23.8906
+2025-09-07 01:31:02,870 - __main__ - INFO - Epoch 38: Val loss = 24.5428
+2025-09-07 01:31:09,437 - __main__ - INFO - Epoch 39: Train loss = 23.8402
+2025-09-07 01:31:10,537 - __main__ - INFO - Epoch 39: Val loss = 24.5322
+2025-09-07 01:31:11,926 - __main__ - INFO - Saved best model at epoch 39
+2025-09-07 01:31:18,619 - __main__ - INFO - Epoch 40: Train loss = 24.1242
+2025-09-07 01:31:19,856 - __main__ - INFO - Epoch 40: Val loss = 24.5272
+2025-09-07 01:31:26,127 - __main__ - INFO - Epoch 41: Train loss = 24.1266
+2025-09-07 01:31:27,233 - __main__ - INFO - Epoch 41: Val loss = 24.5203
+2025-09-07 01:31:33,854 - __main__ - INFO - Epoch 42: Train loss = 23.6845
+2025-09-07 01:31:34,918 - __main__ - INFO - Epoch 42: Val loss = 24.5126
+2025-09-07 01:31:41,340 - __main__ - INFO - Epoch 43: Train loss = 24.0097
+2025-09-07 01:31:42,309 - __main__ - INFO - Epoch 43: Val loss = 24.5025
+2025-09-07 01:31:48,567 - __main__ - INFO - Epoch 44: Train loss = 24.0123
+2025-09-07 01:31:49,594 - __main__ - INFO - Epoch 44: Val loss = 24.4976
+2025-09-07 01:31:50,986 - __main__ - INFO - Saved best model at epoch 44
+2025-09-07 01:31:57,335 - __main__ - INFO - Epoch 45: Train loss = 24.0770
+2025-09-07 01:31:58,574 - __main__ - INFO - Epoch 45: Val loss = 24.4914
+2025-09-07 01:32:05,013 - __main__ - INFO - Epoch 46: Train loss = 24.1581
+2025-09-07 01:32:06,053 - __main__ - INFO - Epoch 46: Val loss = 24.4865
+2025-09-07 01:32:12,069 - __main__ - INFO - Epoch 47: Train loss = 23.9605
+2025-09-07 01:32:13,094 - __main__ - INFO - Epoch 47: Val loss = 24.4838
+2025-09-07 01:32:19,374 - __main__ - INFO - Epoch 48: Train loss = 23.9379
+2025-09-07 01:32:20,407 - __main__ - INFO - Epoch 48: Val loss = 24.4793
+2025-09-07 01:32:26,585 - __main__ - INFO - Epoch 49: Train loss = 23.8320
+2025-09-07 01:32:27,535 - __main__ - INFO - Epoch 49: Val loss = 24.4740
+2025-09-07 01:32:29,357 - __main__ - INFO - Saved best model at epoch 49
+2025-09-07 01:32:35,777 - __main__ - INFO - Epoch 50: Train loss = 23.8850
+2025-09-07 01:32:36,868 - __main__ - INFO - Epoch 50: Val loss = 24.4695
+2025-09-07 01:32:42,936 - __main__ - INFO - Epoch 51: Train loss = 23.8301
+2025-09-07 01:32:43,954 - __main__ - INFO - Epoch 51: Val loss = 24.4668
+2025-09-07 01:32:50,117 - __main__ - INFO - Epoch 52: Train loss = 23.8864
+2025-09-07 01:32:51,087 - __main__ - INFO - Epoch 52: Val loss = 24.4642
+2025-09-07 01:32:57,479 - __main__ - INFO - Epoch 53: Train loss = 24.0104
+2025-09-07 01:32:58,508 - __main__ - INFO - Epoch 53: Val loss = 24.4608
+2025-09-07 01:33:04,716 - __main__ - INFO - Epoch 54: Train loss = 23.7257
+2025-09-07 01:33:05,983 - __main__ - INFO - Epoch 54: Val loss = 24.4578
+2025-09-07 01:33:07,450 - __main__ - INFO - Saved best model at epoch 54
+2025-09-07 01:33:13,848 - __main__ - INFO - Epoch 55: Train loss = 24.3014
+2025-09-07 01:33:15,028 - __main__ - INFO - Epoch 55: Val loss = 24.4546
+2025-09-07 01:33:21,229 - __main__ - INFO - Epoch 56: Train loss = 24.0258
+2025-09-07 01:33:22,186 - __main__ - INFO - Epoch 56: Val loss = 24.4525
+2025-09-07 01:33:28,393 - __main__ - INFO - Epoch 57: Train loss = 24.1507
+2025-09-07 01:33:29,724 - __main__ - INFO - Epoch 57: Val loss = 24.4508
+2025-09-07 01:33:36,134 - __main__ - INFO - Epoch 58: Train loss = 23.9980
+2025-09-07 01:33:37,172 - __main__ - INFO - Epoch 58: Val loss = 24.4493
+2025-09-07 01:33:43,345 - __main__ - INFO - Epoch 59: Train loss = 24.1946
+2025-09-07 01:33:44,330 - __main__ - INFO - Epoch 59: Val loss = 24.4478
+2025-09-07 01:33:45,657 - __main__ - INFO - Saved best model at epoch 59
+2025-09-07 01:33:52,023 - __main__ - INFO - Epoch 60: Train loss = 23.9752
+2025-09-07 01:33:53,231 - __main__ - INFO - Epoch 60: Val loss = 24.4464
+2025-09-07 01:33:59,813 - __main__ - INFO - Epoch 61: Train loss = 23.7127
+2025-09-07 01:34:00,798 - __main__ - INFO - Epoch 61: Val loss = 24.4436
+2025-09-07 01:34:07,217 - __main__ - INFO - Epoch 62: Train loss = 24.2308
+2025-09-07 01:34:08,315 - __main__ - INFO - Epoch 62: Val loss = 24.4426
+2025-09-07 01:34:14,257 - __main__ - INFO - Epoch 63: Train loss = 23.8480
+2025-09-07 01:34:15,227 - __main__ - INFO - Epoch 63: Val loss = 24.4402
+2025-09-07 01:34:21,375 - __main__ - INFO - Epoch 64: Train loss = 23.9190
+2025-09-07 01:34:22,344 - __main__ - INFO - Epoch 64: Val loss = 24.4407
+2025-09-07 01:34:28,952 - __main__ - INFO - Epoch 65: Train loss = 23.7448
+2025-09-07 01:34:30,008 - __main__ - INFO - Epoch 65: Val loss = 24.4394
+2025-09-07 01:34:36,518 - __main__ - INFO - Epoch 66: Train loss = 24.0364
+2025-09-07 01:34:37,506 - __main__ - INFO - Epoch 66: Val loss = 24.4391
+2025-09-07 01:34:43,910 - __main__ - INFO - Epoch 67: Train loss = 23.6078
+2025-09-07 01:34:44,950 - __main__ - INFO - Epoch 67: Val loss = 24.4371
+2025-09-07 01:34:50,922 - __main__ - INFO - Epoch 68: Train loss = 24.1827
+2025-09-07 01:34:52,008 - __main__ - INFO - Epoch 68: Val loss = 24.4367
+2025-09-07 01:34:58,242 - __main__ - INFO - Epoch 69: Train loss = 23.7205
+2025-09-07 01:34:59,348 - __main__ - INFO - Epoch 69: Val loss = 24.4345
+2025-09-07 01:35:00,860 - __main__ - INFO - Saved best model at epoch 69
+2025-09-07 01:35:07,320 - __main__ - INFO - Epoch 70: Train loss = 23.7438
+2025-09-07 01:35:08,813 - __main__ - INFO - Epoch 70: Val loss = 24.4340
+2025-09-07 01:35:15,041 - __main__ - INFO - Epoch 71: Train loss = 23.7609
+2025-09-07 01:35:15,997 - __main__ - INFO - Epoch 71: Val loss = 24.4332
+2025-09-07 01:35:22,296 - __main__ - INFO - Epoch 72: Train loss = 23.6896
+2025-09-07 01:35:23,439 - __main__ - INFO - Epoch 72: Val loss = 24.4312
+2025-09-07 01:35:29,568 - __main__ - INFO - Epoch 73: Train loss = 23.6888
+2025-09-07 01:35:30,601 - __main__ - INFO - Epoch 73: Val loss = 24.4309
+2025-09-07 01:35:37,104 - __main__ - INFO - Epoch 74: Train loss = 23.9303
+2025-09-07 01:35:38,154 - __main__ - INFO - Epoch 74: Val loss = 24.4302
+2025-09-07 01:35:39,564 - __main__ - INFO - Saved best model at epoch 74
+2025-09-07 01:35:46,075 - __main__ - INFO - Epoch 75: Train loss = 24.0060
+2025-09-07 01:35:47,380 - __main__ - INFO - Epoch 75: Val loss = 24.4299
+2025-09-07 01:35:53,886 - __main__ - INFO - Epoch 76: Train loss = 23.7900
+2025-09-07 01:35:55,041 - __main__ - INFO - Epoch 76: Val loss = 24.4303
+2025-09-07 01:36:01,805 - __main__ - INFO - Epoch 77: Train loss = 24.1312
+2025-09-07 01:36:03,016 - __main__ - INFO - Epoch 77: Val loss = 24.4293
+2025-09-07 01:36:09,816 - __main__ - INFO - Epoch 78: Train loss = 24.0155
+2025-09-07 01:36:10,900 - __main__ - INFO - Epoch 78: Val loss = 24.4288
+2025-09-07 01:36:17,574 - __main__ - INFO - Epoch 79: Train loss = 24.0749
+2025-09-07 01:36:18,717 - __main__ - INFO - Epoch 79: Val loss = 24.4286
+2025-09-07 01:36:20,218 - __main__ - INFO - Saved best model at epoch 79
+2025-09-07 01:36:27,142 - __main__ - INFO - Epoch 80: Train loss = 23.6984
+2025-09-07 01:36:28,856 - __main__ - INFO - Epoch 80: Val loss = 24.4283
+2025-09-07 01:36:35,773 - __main__ - INFO - Epoch 81: Train loss = 24.0957
+2025-09-07 01:36:36,870 - __main__ - INFO - Epoch 81: Val loss = 24.4283
+2025-09-07 01:36:43,748 - __main__ - INFO - Epoch 82: Train loss = 23.7864
+2025-09-07 01:36:44,879 - __main__ - INFO - Epoch 82: Val loss = 24.4266
+2025-09-07 01:36:52,118 - __main__ - INFO - Epoch 83: Train loss = 23.9566
+2025-09-07 01:36:53,326 - __main__ - INFO - Epoch 83: Val loss = 24.4272
+2025-09-07 01:37:00,536 - __main__ - INFO - Epoch 84: Train loss = 24.1899
+2025-09-07 01:37:01,922 - __main__ - INFO - Epoch 84: Val loss = 24.4272
+2025-09-07 01:37:09,867 - __main__ - INFO - Epoch 85: Train loss = 24.0530
+2025-09-07 01:37:11,424 - __main__ - INFO - Epoch 85: Val loss = 24.4268
+2025-09-07 01:37:19,160 - __main__ - INFO - Epoch 86: Train loss = 24.1162
+2025-09-07 01:37:20,489 - __main__ - INFO - Epoch 86: Val loss = 24.4263
+2025-09-07 01:37:28,223 - __main__ - INFO - Epoch 87: Train loss = 23.7292
+2025-09-07 01:37:29,602 - __main__ - INFO - Epoch 87: Val loss = 24.4266
+2025-09-07 01:37:37,317 - __main__ - INFO - Epoch 88: Train loss = 24.0520
+2025-09-07 01:37:38,602 - __main__ - INFO - Epoch 88: Val loss = 24.4262
+2025-09-07 01:37:46,183 - __main__ - INFO - Epoch 89: Train loss = 24.0168
+2025-09-07 01:37:47,771 - __main__ - INFO - Epoch 89: Val loss = 24.4279
+2025-09-07 01:37:56,508 - __main__ - INFO - Epoch 90: Train loss = 23.8563
+2025-09-07 01:37:58,374 - __main__ - INFO - Epoch 90: Val loss = 24.4263
+2025-09-07 01:38:05,876 - __main__ - INFO - Epoch 91: Train loss = 23.8636
+2025-09-07 01:38:07,090 - __main__ - INFO - Epoch 91: Val loss = 24.4258
+2025-09-07 01:38:14,563 - __main__ - INFO - Epoch 92: Train loss = 23.5944
+2025-09-07 01:38:15,900 - __main__ - INFO - Epoch 92: Val loss = 24.4254
+2025-09-07 01:38:23,342 - __main__ - INFO - Epoch 93: Train loss = 23.6831
+2025-09-07 01:38:24,651 - __main__ - INFO - Epoch 93: Val loss = 24.4243
+2025-09-07 01:38:32,495 - __main__ - INFO - Epoch 94: Train loss = 23.7457
+2025-09-07 01:38:33,806 - __main__ - INFO - Epoch 94: Val loss = 24.4252
+2025-09-07 01:38:42,463 - __main__ - INFO - Epoch 95: Train loss = 23.9308
+2025-09-07 01:38:43,782 - __main__ - INFO - Epoch 95: Val loss = 24.4241
+2025-09-07 01:38:51,372 - __main__ - INFO - Epoch 96: Train loss = 23.7509
+2025-09-07 01:38:52,854 - __main__ - INFO - Epoch 96: Val loss = 24.4248
+2025-09-07 01:39:00,505 - __main__ - INFO - Epoch 97: Train loss = 23.8364
+2025-09-07 01:39:01,797 - __main__ - INFO - Epoch 97: Val loss = 24.4249
+2025-09-07 01:39:09,441 - __main__ - INFO - Epoch 98: Train loss = 24.1318
+2025-09-07 01:39:10,730 - __main__ - INFO - Epoch 98: Val loss = 24.4252
+2025-09-07 01:39:18,237 - __main__ - INFO - Epoch 99: Train loss = 23.5770
+2025-09-07 01:39:19,427 - __main__ - INFO - Epoch 99: Val loss = 24.4254
+2025-09-07 01:39:20,195 - __main__ - INFO - Training completed!

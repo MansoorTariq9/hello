@@ -1,0 +1,94 @@
+# GPU-optimized configuration for HSI 3D Reconstruction
+
+# Model configuration
+model:
+  type: "memory_efficient_vae"
+  in_channels: 32  # After PCA compression
+  latent_dim: 512
+  base_channels: 128  # Increased for GPU
+  num_blocks: 6  # More layers for GPU
+  use_checkpoint: false  # Disable for GPU (faster)
+  use_mixed_precision: true  # Enable for GPU efficiency
+
+# Diffusion configuration
+diffusion:
+  enabled: true
+  num_gaussians: 10000
+  hidden_dim: 768  # Full size for GPU
+  num_layers: 12
+  num_heads: 12
+  num_timesteps: 100  # More steps for quality
+  guidance_scale: 3.0
+  
+# Data configuration  
+data:
+  num_bands: 120
+  band_selection:
+    method: "pca"
+    num_selected: 32
+  resolution: [332, 324]  # Full resolution
+  augmentation:
+    enabled: true
+    random_flip: true
+    random_rotation: true
+    
+# Training configuration
+training:
+  batch_size: 8  # Larger batch for GPU
+  num_epochs: 200
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  
+  # Learning rate schedule
+  scheduler:
+    type: "cosine"
+    warmup_epochs: 10
+    min_lr: 0.00001
+    
+  # Loss weights
+  loss_weights:
+    reconstruction: 1.0
+    kl: 0.001
+    spectral: 0.1
+    perceptual: 0.01
+    
+  # Checkpointing
+  checkpoint:
+    save_every: 10
+    keep_last: 5
+    
+# GPU optimization
+gpu:
+  device: "cuda"
+  multi_gpu: false  # Set to true if multiple GPUs
+  fp16: true  # Mixed precision training
+  gradient_accumulation_steps: 1
+  cudnn_benchmark: true
+  
+  # Memory optimization
+  memory:
+    gradient_checkpointing: false  # Disabled for speed
+    empty_cache_every: 100  # Clear cache every N iterations
+    max_split_size_mb: 512
+    
+# Inference configuration
+inference:
+  batch_size: 4
+  use_diffusion: true
+  diffusion_steps: 50
+  high_resolution: true
+  export_formats: ["ply", "obj", "npz"]
+  
+# Logging
+logging:
+  tensorboard: true
+  log_every: 10
+  visualize_every: 50
+  
+# Paths
+paths:
+  data_root: "sample_data"
+  output_dir: "outputs/gpu_results"
+  checkpoint_dir: "logs/gpu_checkpoints"
+  tensorboard_dir: "logs/gpu_tensorboard"
