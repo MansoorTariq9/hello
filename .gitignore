@@ -1,11 +1,32 @@
-sample_data/
-*.png
-*.hdr
+# Environments
+.venv/
+env/
+
+# Python cache
+__pycache__/
 *.pyc
-data/
-*.npz
-*.npy
-*.pt
+*.pyo
+*.pyd
+
+# Logs and outputs
 logs/
+archive/logs_snapshot/
+outputs/
+hloc_workspace/
+
+# Checkpoints and large artifacts
+*.pt
+*.h5
+*.h5py
+*.npz
 *.log
-*.ply
+*.obj
+outputs/
+
+sample_data/
+hsi_gaussian/data/
+
+# OS junk
+.DS_Store
+Thumbs.db
+

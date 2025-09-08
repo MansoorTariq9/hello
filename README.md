@@ -111,8 +111,27 @@ python train_hsi_gaussian.py --config hsi_gaussian/configs/base_config.yaml --re
 
 Run the comprehensive test suite:
 ```bash
-python test_hsi_system.py
+python tests/test_hsi_system.py
 ```
+
+## Repository Structure
+
+```
+hsi_gaussian/           # Core package (data, models, utils, configs)
+tests/                  # Test suite
+docs/                   # Documentation (see docs/PIPELINE_GUIDE.md)
+examples/               # Advanced/optional scripts
+scripts/remote/         # Deployment helpers (moved from sh_scripts)
+run_pipeline.py         # End-to-end: train → 2D viz → 3D recon
+train_hsi_gaussian.py   # Training CLI (top-level)
+inference_3d.py         # 3D reconstruction CLI (top-level)
+visualize_3d.py         # Viewer for saved 3D outputs
+requirements.txt        # Dependencies
+.gitignore              # Ignores logs/outputs/checkpoints, etc.
+```
+
+For a complete workflow, see:
+- `docs/PIPELINE_GUIDE.md`
 
 ### Inference
 
@@ -258,7 +277,7 @@ For questions or issues, please open a GitHub issue or contact the maintainers.
 How to run locally
 
 Activate env: .venv\Scripts\activate
-Run quickstart: python quickstart.py
+Run quickstart example: python examples/quickstart.py
 Outputs
 
 Image: quickstart_visualization.png:1
