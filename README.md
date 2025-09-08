@@ -250,3 +250,24 @@ This project is licensed under the MIT License.
 ## Contact
 
 For questions or issues, please open a GitHub issue or contact the maintainers.
+
+
+# THIS CODE NEW BY CODEX
+
+
+How to run locally
+
+Activate env: .venv\Scripts\activate
+Run quickstart: python quickstart.py
+Outputs
+
+Image: quickstart_visualization.png:1
+Console: Completed all steps (load HSI, spectral PCA, VAE forward, pose estimation, visualization) on CPU.
+Notable changes
+
+hsi_gaussian/init.py:1 updated to only export existing subpackages (data, models, utils, pose_estimation) to avoid ModuleNotFoundError.
+If you want, I can:
+
+Run the full test suite with python test_hsi_system.py
+Kick off training via python train_hsi_gaussian.py --config hsi_gaussian/configs/base_config.yaml
+Package this into a simple make.bat/PowerShell script for one‑command setup and run.
