@@ -1,0 +1,198 @@
+# Base Configuration for HSI-Gaussian 3D Reconstruction
+
+# Data Configuration
+data:
+  root_dir: "./sample_data"
+  num_bands: 120
+  wavelength_range: [400, 1000]  # nm
+  image_size: [332, 324]
+  
+  # Band Selection
+  band_selection:
+    method: "pca"  # Options: all, pca, uniform, wavelength, entropy, correlation
+    num_selected: 32
+    
+  # Spectral Preprocessing
+  preprocessing:
+    normalization: "minmax"  # Options: minmax, znorm, robust, percentile
+    background_value: 1.0  # Following HS-NeRF approach
+    clip_percentile: [2, 98]
+    
+  # Multi-view Settings
+  multiview:
+    num_views: 15
+    angle_range: [0, 104]
+    angle_step: 8
+    
+  # Data Augmentation
+  augmentation:
+    enabled: true
+    spectral_shift: 0.1
+    spectral_scale: [0.9, 1.1]
+    band_dropout_prob: 0.1
+    noise_std: 0.01
+
+# Model Configuration
+model:
+  # VAE Settings
+  vae:
+    latent_dim: 512
+    hidden_dims: [64, 128, 256, 512, 512]
+    spectral_compression: 32
+    beta: 1.0  # Beta-VAE weight
+    use_spectral_attention: true
+    
+  # Diffusion Model Settings
+  diffusion:
+    num_steps: 1000
+    noise_schedule: "cosine"
+    point_cloud_size: 16384
+    feature_dim: 64
+    
+  # Gaussian Splatting Settings
+  gaussian:
+    num_gaussians: 100000
+    sh_degree: 3  # Spherical harmonics degree
+    opacity_init: 0.1
+    scale_init: 0.01
+    
+  # Network Architecture
+  architecture:
+    encoder_type: "hsi_vae"
+    decoder_type: "spectral_gaussian"
+    use_cross_attention: true
+    attention_heads: 8
+
+# Training Configuration
+training:
+  # General Settings
+  batch_size: 1
+  num_epochs: 1
+  learning_rate: 0.0001  # 1e-4
+  weight_decay: 0.00001   # 1e-5
+  gradient_clip: 1.0
+  
+  # Scheduler
+  scheduler:
+    type: "cosine"
+    warmup_epochs: 5
+    min_lr: 0.000001  # 1e-6
+    
+  # Loss Weights
+  loss_weights:
+    reconstruction: 1.0
+    spectral: 2.0  # Higher weight for spectral fidelity
+    kl: 0.1
+    depth: 0.5
+    normal: 0.3
+    
+  # Training Phases
+  phases:
+    - name: "vae_pretrain"
+      epochs: 20
+      lr: 0.001  # 1e-3
+      modules: ["vae"]
+      
+    - name: "diffusion_stage1"
+      epochs: 30
+      lr: 0.0005  # 5e-4
+      modules: ["diffusion", "point_cloud"]
+      
+    - name: "diffusion_stage2"
+      epochs: 30
+      lr: 0.0002  # 2e-4
+      modules: ["diffusion", "gaussian"]
+      
+    - name: "finetune"
+      epochs: 20
+      lr: 0.00001  # 1e-5
+      modules: ["all"]
+      
+  # Checkpointing
+  checkpoint:
+    save_freq: 5  # Save every N epochs
+    keep_last: 3
+    save_best: true
+    monitor_metric: "val_loss"
+
+# Pose Estimation Configuration
+pose_estimation:
+  method: "hloc"  # Options: hloc, opencv, colmap
+  feature_extractor: "superpoint"
+  matcher: "superglue"
+  max_features: 2048
+  match_threshold: 0.2
+  ransac_threshold: 5.0
+  min_matches: 30
+  
+  # HLOC Settings
+  hloc:
+    config: "superpoint_aachen"
+    use_gpu: true
+    
+  # Depth Estimation
+  depth:
+    method: "sgbm"  # Stereo matching method
+    max_disparity: 128
+    block_size: 11
+
+# Inference Configuration
+inference:
+  # Generation Settings
+  num_samples: 4
+  guidance_scale: 7.5
+  seed: 42
+  
+  # Rendering Settings
+  render_resolution: [512, 512]
+  num_render_views: 36
+  camera_distance: 2.5
+  
+  # Export Settings
+  export_format: ["ply", "obj", "gaussian"]
+  export_mesh: true
+  mesh_resolution: 256
+
+# Optimization Configuration
+optimization:
+  # Hardware
+  device: "cpu"
+  num_workers: 0
+  pin_memory: true
+  mixed_precision: false
+  
+  # Memory Management
+  gradient_checkpointing: true
+  accumulate_grad_batches: 2
+  
+  # Distributed Training
+  distributed:
+    enabled: false
+    backend: "nccl"
+    world_size: 1
+
+# Logging Configuration
+logging:
+  log_dir: "./logs"
+  tensorboard: true
+  wandb:
+    enabled: false
+    project: "hsi-gaussian"
+    entity: null
+    
+  # Visualization
+  visualization:
+    save_freq: 10
+    num_samples: 4
+    spectral_bands: [10, 30, 50, 70, 90, 110]  # Bands to visualize
+    
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "mse"
+    - "psnr"
+    - "ssim"
+    - "spectral_angle"
+    - "chamfer_distance"
+    
+  test_views: [0, 4, 8, 12]  # Hold-out views for testing

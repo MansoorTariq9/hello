@@ -3,3 +3,9 @@ sample_data/
 *.hdr
 *.pyc
 data/
+*.npz
+*.npy
+*.pt
+logs/
+*.log
+*.ply
